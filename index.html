@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BalunAthletics.com</title>
+<meta name="description" content="هذا الدومين معروض للبيع">
+<style>
+:root{color-scheme:light;font:16px/1.6 system-ui,sans-serif;color:#251f21;background:#faf9f8}*{box-sizing:border-box}body{margin:0;padding:clamp(26px,7vw,80px) 20px}main{max-width:490px;margin:auto}header{text-align:center;margin-bottom:34px}h1{font:400 clamp(25px,6vw,47px)/1.17 Georgia,serif;overflow-wrap:anywhere;margin:0 0 11px}h2{font-size:21px;margin:0}header p{font-size:18px;margin:0;color:#51494c}form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:600}input,textarea{font:inherit;width:100%;border-radius:7px;border:1px solid #a69fa0;padding:10px 12px;background:#fff;color:inherit}textarea{resize:vertical}input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #267367;outline-offset:3px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{font:600 15px/1.35 system-ui,sans-serif;padding:12px;border-radius:7px;border:1px solid #aaa0a1;min-height:44px;text-decoration:none;color:inherit;background:#fff;cursor:pointer}.actions button{background:#234f47;border-color:#234f47;color:white}.actions button:disabled{opacity:.65;cursor:wait}.note{font-size:14px;color:#51494c;margin:0}.hp{position:absolute;inset-inline-start:-10000px}#result:empty{display:none}#result{margin:0}#result[data-state=error]{color:#93242e}
+</style>
+<main>
+<header><h1 dir="ltr">BalunAthletics.com</h1><p>هذا الدومين معروض للبيع</p></header>
+<form id="inquiry" aria-labelledby="contact-heading">
+<h2 id="contact-heading">التواصل</h2>
+<label>بريدك الإلكتروني<input type="email" name="email" autocomplete="email" dir="ltr" maxlength="254" required></label>
+<label>رسالتك<textarea name="message" rows="4" maxlength="1000" dir="auto" required></textarea></label>
+<div class="hp" aria-hidden="true"><label>اترك هذا الحقل فارغًا<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>
+<div class="actions"><button type="submit">إرسال الاستفسار</button><a href="https://wa.me/213555511271?text=Hi%2C+I%27m+interested+in+BalunAthletics.com." target="_blank" rel="noopener noreferrer">واتساب</a><a href="mailto:contact@balunathletics.com?subject=BalunAthletics.com">البريد الإلكتروني</a></div>
+<p class="note">يُستخدم بريدك الإلكتروني للرد على استفسارك عن الدومين.</p>
+<p id="result" role="status" aria-live="polite"></p>
+</form>
+</main>
+<script>
+const form=document.querySelector('#inquiry'), result=document.querySelector('#result'), button=form.querySelector('button');
+form.addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(button.disabled)return;
+ const data=new FormData(form), message=String(data.get('message')||'').trim();
+ if(!message){result.dataset.state='error';result.textContent='اكتب رسالتك أولًا.';return;}
+ if(data.has('botcheck'))return;
+ button.disabled=true;result.dataset.state='';result.textContent='جارٍ الإرسال…';
+ try{
+  const response=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({access_key:'6fd5f4f6-6f2c-4145-b278-c398418524f5',subject:'BalunAthletics.com inquiry',from_name:'BalunAthletics.com',email:String(data.get('email')),message}),signal:AbortSignal.timeout(12000)});
+  const body=await response.json();
+  if(!response.ok||!body.success)throw new Error();
+  result.textContent='تم إرسال استفسارك.';form.reset();
+ }catch{result.dataset.state='error';result.textContent='تعذّر تأكيد الإرسال. جرّب مرة أخرى أو تواصل عبر واتساب أو البريد الإلكتروني.';}
+ finally{button.disabled=false;}
+});
+</script>
+</html>
